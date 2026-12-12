@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portafolio de Redes | Mis Entregas</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Encabezado Fijo (No editable) -->
+    <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white shrink-0 shadow-md shadow-blue-600/20">
+                    <i data-lucide="folder-kanban" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg sm:text-xl tracking-tight text-slate-900 dark:text-white">
+                        Portafolio — Redes de Computadoras
+                    </h1>
+                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                        Mylene Pérez, Ashley Perez, Raul Herrera, Angel Arce
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2.5 self-end sm:self-center">
+                <button onclick="toggleTheme()" aria-label="Cambiar tema" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors">
+                    <i id="theme-icon" data-lucide="sun" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenedor Principal de los 12 Espacios -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
+        <div id="spaces-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <!-- Los espacios y archivos se renderizan dinámicamente aquí en modo solo lectura -->
+        </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL VISOR DE ARCHIVOS (PDF, IMÁGENES, WORD, PKT)                    -->
+    <!-- ===================================================================== -->
+    <div id="viewer-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-950/80 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-4xl h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+            <!-- Barra superior del visor -->
+            <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4 bg-slate-50 dark:bg-slate-900">
+                <div class="flex items-center gap-2.5 overflow-hidden">
+                    <i data-lucide="file-text" class="w-5 h-5 text-blue-500 shrink-0"></i>
+                    <h3 id="viewer-filename" class="font-semibold text-sm sm:text-base truncate">documento.pdf</h3>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <a id="viewer-download-btn" href="#" download="" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium flex items-center gap-1.5 transition-colors">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i> Descargar
+                    </a>
+                    <button onclick="closeViewerModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Área de previsualización -->
+            <div id="viewer-content" class="flex-1 bg-slate-100 dark:bg-slate-950 flex items-center justify-center overflow-auto p-4">
+                <!-- Se inserta iframe para PDF, img para imágenes o tarjeta de descarga para .docx -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Los 12 espacios completos del equipo (Laboratorios, Proyectos y Parciales)
+        const PORTFOLIO_SPACES = [
+            {
+                id: 'space-1',
+                title: 'Lab1_Ancho de banda RI',
+                category: 'Laboratorio',
+                dueDate: '27 ago 2026',
+                defaultFiles: [
+                    { id: 'file-1797045280437-uxt7v', name: 'Lab1_Ancho de banda RI (1).docx', size: 29286, type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' },
+                    { id: 'file-1797045286067-a0s94', name: 'DOC-20260826-WA0016.pdf', size: 23802675, type: 'application/pdf' }
+                ]
+            },
+            {
+                id: 'space-2',
+                title: 'Lab2_Medios de transmision',
+                category: 'Laboratorio',
+                dueDate: '3 sep 2026',
+                defaultFiles: [
+                    { id: 'file-1797045292442-xxyx5', name: 'Laboratorio 2 Medios de transmisión.pdf', size: 1153434, type: 'application/pdf' }
+                ]
+            },
+            {
+                id: 'space-3',
+                title: 'Lab3 Interconexion de equipos',
+                category: 'Laboratorio',
+                dueDate: '10 sep 2026',
+                defaultFiles: [
+                    { id: 'file-1797045296810-tk802', name: 'Laboratorio 3 Identificación básica.pdf', size: 1153434, type: 'application/pdf' }
+                ]
+            },
+            {
+                id: 'space-4',
+                title: 'PROYECTO 1',
+                category: 'Proyecto',
+                dueDate: '1 oct 2026',
+                defaultFiles: [
+                    { id: 'file-1797045301792-ayks6', name: 'Proyecto 1 1.pdf', size: 497562, type: 'application/pdf' }
+                ]
+            },
+            {
+                id: 'space-5',
+                title: 'Lab4_ Segmentación',
+                category: 'Laboratorio',
+                dueDate: '9 oct 2026',
+                defaultFiles: [
+                    { id: 'file-1797045375185-9s7cy', name: 'Lab 4 (1).pdf', size: 1029018, type: 'application/pdf' }
+                ]
+            },
+            {
+                id: 'space-6',
+                title: 'Lab_5 Seguridad en redes',
+                category: 'Laboratorio',
+                dueDate: '28 oct 2026',
+                defaultFiles: [
+                    { id: 'file-1797045368233-pwnkp', name: 'antivirus y sandboxing_20261027_172333_0000.pdf', size: 3040870, type: 'application/pdf' }
+                ]
+            },
+            {
+                id: 'space-7',
+                title: 'LAb6. DEMO sobre Mecanismo de seguridad',
+                category: 'Laboratorio',
+                dueDate: '11 nov 2026',
+                defaultFiles: [
+                    { id: 'file-1797045450937-e60qo', name: 'Antivirus y sandboxing (1).pdf', size: 4928307, type: 'application/pdf' }
+                ]
+            },
+            {
+                id: 'space-1797045577080',
+                title: 'Proyecto 2',
+                category: 'Proyecto',
+                dueDate: '',
+                defaultFiles: [
+                    { id: 'file-1797045584473-t3n0d', name: 'Proyecto 2 PORTAL CAUTIVO (1).pdf', size: 2621440, type: 'application/pdf' }
+                ]
+            },
+            {
+                id: 'space-1797045608193',
+                title: 'Parciales Mylene Pérez',
+                category: 'Parciales',
+                dueDate: '',
+                defaultFiles: []
+            },
+            {
+                id: 'space-1797045748511',
+                title: 'Parciales Ashley Perez',
+                category: 'Parciales',
+                dueDate: '',
+                defaultFiles: [
+                    { id: 'file-1797046027451-3vs7o', name: 'AP PARCIAL 3.jpg', size: 52838, type: 'image/jpeg' },
+                    { id: 'file-1797046033617-gf49w', name: 'AP PARCIAL 2.jpg', size: 69325, type: 'image/jpeg' },
+                    { id: 'file-1797046039116-18tot', name: 'AP PARCIAL 1.jpg', size: 63590, type: 'image/jpeg' }
+                ]
+            },
+            {
+                id: 'space-1797046057015',
+                title: 'RAUL HERRERA Parciales',
+                category: 'Parciales',
+                dueDate: '',
+                defaultFiles: [
+                    { id: 'file-1797046063642-f2ob2', name: 'RH PARCIAL 1.jpg', size: 56934, type: 'image/jpeg' },
+                    { id: 'file-1797046069559-x2ddc', name: 'RH PARCIAL 2.jpg', size: 55296, type: 'image/jpeg' },
+                    { id: 'file-1797046094925-69s87', name: 'RH PARCIAL 2..2jpg.jpg', size: 56320, type: 'image/jpeg' }
+                ]
+            },
+            {
+                id: 'space-1797046108922',
+                title: 'Angel ARCE PARCIALES',
+                category: 'Parciales',
+                dueDate: '',
+                defaultFiles: [
+                    { id: 'file-1797046118204-01fdj', name: 'parcial 1-ÁngelArce.pdf', size: 668774, type: 'application/pdf' },
+                    { id: 'file-1797046123000-x4jwc', name: 'Parcial3-ÁngelArce.pdf', size: 495002, type: 'application/pdf' },
+                    { id: 'file-1797046128595-8nau7', name: 'parcial2-ÁngelArce.pdf', size: 395469, type: 'application/pdf' }
+                ]
+            }
+        ];
+
+        let db = null;
+        let currentObjectUrl = null;
+        let resolvedFilesCache = {};
+
+        // Inicializar IndexedDB en modo lectura para recuperar los blobs cargados previamente
+        function initDB() {
+            return new Promise((resolve) => {
+                try {
+                    const request = indexedDB.open('RedesPortfolioFilesDB', 1);
+                    request.onupgradeneeded = (e) => {
+                        const database = e.target.result;
+                        if (!database.objectStoreNames.contains('files')) {
+                            const store = database.createObjectStore('files', { keyPath: 'id' });
+                            store.createIndex('spaceId', 'spaceId', { unique: false });
+                        }
+                    };
+                    request.onsuccess = (e) => {
+                        db = e.target.result;
+                        resolve(db);
+                    };
+                    request.onerror = () => resolve(null);
+                } catch (err) {
+                    resolve(null);
+                }
+            });
+        }
+
+        // Obtener archivos guardados en IndexedDB
+        function getAllFilesFromDB() {
+            return new Promise((resolve) => {
+                if (!db) return resolve([]);
+                try {
+                    const tx = db.transaction('files', 'readonly');
+                    const store = tx.objectStore('files');
+                    const req = store.getAll();
+                    req.onsuccess = () => resolve(req.result || []);
+                    req.onerror = () => resolve([]);
+                } catch (err) {
+                    resolve([]);
+                }
+            });
+        }
+
+        // Arrancar aplicación
+        document.addEventListener('DOMContentLoaded', async () => {
+            initTheme();
+            await initDB();
+            await renderSpaces();
+        });
+
+        // Obtener estilo visual de la insignia superior según categoría
+        function getCategoryBadgeStyle(category) {
+            if (category === 'Proyecto') {
+                return 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20';
+            }
+            if (category === 'Parciales') {
+                return 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20';
+            }
+            return 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20';
+        }
+
+        // Renderizar las tarjetas en modo solo lectura (sin botones de subir ni borrar)
+        async function renderSpaces() {
+            const grid = document.getElementById('spaces-grid');
+            const dbFiles = await getAllFilesFromDB();
+            resolvedFilesCache = {};
+
+            grid.innerHTML = PORTFOLIO_SPACES.map((space) => {
+                // Combinar metadatos predefinidos con los blobs reales guardados en IndexedDB
+                const dbSpaceFiles = dbFiles.filter(f => f.spaceId === space.id);
+                const mergedMap = new Map();
+
+                space.defaultFiles.forEach(df => mergedMap.set(df.id, df));
+                dbSpaceFiles.forEach(dbf => mergedMap.set(dbf.id, dbf));
+
+                const spaceFiles = Array.from(mergedMap.values());
+                spaceFiles.forEach(f => { resolvedFilesCache[f.id] = f; });
+
+                const badgeStyle = getCategoryBadgeStyle(space.category);
+
+                return `
+                <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 flex flex-col justify-between shadow-sm transition-all">
+                    <div>
+                        <!-- Cabecera de la tarjeta (sin botón de eliminar espacio) -->
+                        <div class="flex items-start justify-between gap-2 mb-2">
+                            <span class="px-2.5 py-0.5 text-xs font-medium rounded-lg border ${badgeStyle}">
+                                ${space.category}
+                            </span>
+                            ${space.dueDate ? `<span class="text-xs text-slate-400">${space.dueDate}</span>` : ''}
+                        </div>
+
+                        <!-- Título exacto del espacio -->
+                        <h2 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white leading-snug mb-4">
+                            ${space.title}
+                        </h2>
+
+                        <!-- Lista de archivos (solo lectura, únicamente botón Ver) -->
+                        <div class="space-y-2">
+                            ${spaceFiles.length === 0 ? `
+                                <p class="text-xs text-slate-400 dark:text-slate-500 italic py-2">
+                                    Sin archivos adjuntos en este espacio.
+                                </p>
+                            ` : spaceFiles.map(file => `
+                                <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/70">
+                                    <div class="flex items-center gap-2.5 min-w-0">
+                                        ${getFileIcon(file.name)}
+                                        <div class="min-w-0">
+                                            <p class="text-xs font-medium truncate text-slate-800 dark:text-slate-100" title="${file.name}">
+                                                ${file.name}
+                                            </p>
+                                            <p class="text-[10px] text-slate-400">${formatBytes(file.size)}</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center shrink-0">
+                                        <button onclick="viewFile('${file.id}')" class="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium transition-colors">
+                                            Ver
+                                        </button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </section>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // Visor de Archivos Integrado
+        async function viewFile(fileId) {
+            const fileRecord = resolvedFilesCache[fileId];
+            if (!fileRecord) return;
+
+            if (currentObjectUrl) {
+                URL.revokeObjectURL(currentObjectUrl);
+                currentObjectUrl = null;
+            }
+
+            document.getElementById('viewer-filename').textContent = fileRecord.name;
+            const downloadBtn = document.getElementById('viewer-download-btn');
+            const viewerContent = document.getElementById('viewer-content');
+            const lowerName = fileRecord.name.toLowerCase();
+
+            if (fileRecord.blob) {
+                currentObjectUrl = URL.createObjectURL(fileRecord.blob);
+                downloadBtn.href = currentObjectUrl;
+                downloadBtn.download = fileRecord.name;
+                downloadBtn.classList.remove('hidden');
+
+                if (fileRecord.type === 'application/pdf' || lowerName.endsWith('.pdf')) {
+                    viewerContent.innerHTML = `<iframe src="${currentObjectUrl}" class="w-full h-full rounded-xl border border-slate-300 dark:border-slate-800 bg-white"></iframe>`;
+                } else if (fileRecord.type.startsWith('image/') || /\.(png|jpe?g|gif|webp)$/i.test(lowerName)) {
+                    viewerContent.innerHTML = `<img src="${currentObjectUrl}" alt="${fileRecord.name}" class="max-w-full max-h-full object-contain rounded-xl shadow-lg">`;
+                } else {
+                    viewerContent.innerHTML = `
+                        <div class="text-center max-w-sm p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg space-y-4">
+                            <div class="w-14 h-14 rounded-2xl bg-blue-500/10 text-blue-500 flex items-center justify-center mx-auto">
+                                <i data-lucide="file-check-2" class="w-7 h-7"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-base break-all">${fileRecord.name}</h4>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                                    Tamaño: ${formatBytes(fileRecord.size)} • Este formato (.docx / .pkt) se abre descargándolo en tu equipo.
+                                </p>
+                            </div>
+                            <a href="${currentObjectUrl}" download="${fileRecord.name}" class="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition-colors">
+                                <i data-lucide="download" class="w-4 h-4"></i> Descargar archivo ahora
+                            </a>
+                        </div>
+                    `;
+                }
+            } else {
+                // Respaldo informativo si se abre el HTML en otro navegador distinto al donde se subieron los blobs
+                downloadBtn.classList.add('hidden');
+                viewerContent.innerHTML = `
+                    <div class="text-center max-w-md p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg space-y-3">
+                        <div class="w-14 h-14 rounded-2xl bg-blue-500/10 text-blue-500 flex items-center justify-center mx-auto">
+                            <i data-lucide="file-text" class="w-7 h-7"></i>
+                        </div>
+                        <h4 class="font-bold text-base break-all">${fileRecord.name}</h4>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">
+                            Tamaño registrado: ${formatBytes(fileRecord.size)}.<br>
+                            Este archivo fue almacenado en el navegador local donde se realizó la entrega.
+                        </p>
+                    </div>
+                `;
+            }
+
+            const modal = document.getElementById('viewer-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeViewerModal() {
+            const modal = document.getElementById('viewer-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('viewer-content').innerHTML = '';
+        }
+
+        // Utilidades visuales
+        function getFileIcon(filename) {
+            const lower = filename.toLowerCase();
+            if (lower.endsWith('.pdf')) {
+                return `<div class="w-7 h-7 rounded-lg bg-rose-500/10 text-rose-500 flex items-center justify-center shrink-0"><i data-lucide="file-text" class="w-4 h-4"></i></div>`;
+            }
+            if (lower.endsWith('.doc') || lower.endsWith('.docx')) {
+                return `<div class="w-7 h-7 rounded-lg bg-blue-500/10 text-blue-500 flex items-center justify-center shrink-0"><i data-lucide="file-type-2" class="w-4 h-4"></i></div>`;
+            }
+            if (lower.endsWith('.pkt')) {
+                return `<div class="w-7 h-7 rounded-lg bg-cyan-500/10 text-cyan-500 flex items-center justify-center shrink-0"><i data-lucide="network" class="w-4 h-4"></i></div>`;
+            }
+            return `<div class="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center shrink-0"><i data-lucide="file" class="w-4 h-4"></i></div>`;
+        }
+
+        function formatBytes(bytes) {
+            if (!bytes) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+        }
+
+        function initTheme() {
+            const saved = localStorage.getItem('redes_theme');
+            const html = document.documentElement;
+            if (saved === 'light') {
+                html.classList.remove('dark');
+                document.getElementById('theme-icon').setAttribute('data-lucide', 'moon');
+            } else {
+                html.classList.add('dark');
+                document.getElementById('theme-icon').setAttribute('data-lucide', 'sun');
+            }
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                localStorage.setItem('redes_theme', 'light');
+                icon.setAttribute('data-lucide', 'moon');
+            } else {
+                html.classList.add('dark');
+                localStorage.setItem('redes_theme', 'dark');
+                icon.setAttribute('data-lucide', 'sun');
+            }
+            lucide.createIcons();
+        }
+    </script>
+</body>
+</html>
